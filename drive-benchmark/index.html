@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>When a faster drive looks slower</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:1060px;padding:32px;color:#163b36;background:#f7f5ed;font:17px/1.5 system-ui,sans-serif}
+h1,h2{font-family:Georgia,serif;line-height:1.06;letter-spacing:-.035em;margin:.5em 0;font-weight:normal}
+h1{font-size:clamp(42px,5.4vw,68px);max-width:880px}h2{font-size:clamp(29px,3vw,38px)}
+header{display:flex;justify-content:space-between;gap:10px;border-bottom:1px solid #71857a;padding-bottom:14px}
+header,small,.cap{font:700 12px/1.3 system-ui;letter-spacing:.11em;text-transform:uppercase}
+header span:last-child{color:#9b471c}p{max-width:780px;margin:.7em 0 1.25em}
+section{border-top:1px solid #aebeb4;padding:24px 0}
+figure{margin:0 0 22px}figcaption{font-size:15px;color:#47605c;margin-top:12px}
+.row,.metrics,.choice{display:flex;gap:16px;align-items:center}.row{margin:10px 0}.key{width:85px;flex:none;font-weight:600}
+.track{display:flex;flex:1;min-width:0;gap:3px}.seg{flex:1;text-align:center;background:#a2d8c7;border-radius:3px;line-height:1.1;padding:14px 0;font-variant-numeric:tabular-nums}
+.dark{background:#224e49;color:white}.seg strong{font-size:22px;display:block}.seg span{font-size:13px}
+.metrics{margin:17px 0 12px;gap:10px}.metric{flex:1;padding:15px 18px;background:#fffef9;border:1px solid #d7ddcf;border-radius:6px}
+output{font-family:Georgia,serif;font-size:32px;display:block;letter-spacing:-.02em;font-variant-numeric:tabular-nums;color:#16654d}
+.neg{color:#a8451a}button,select{background:#fffef9;color:inherit;padding:9px 13px;font:600 15px system-ui;border:1px solid #81958a;border-radius:5px;cursor:pointer}
+button[aria-pressed=true]{background:#214d45;color:white}button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #c5651a;outline-offset:3px}
+.choice{flex-wrap:wrap;gap:8px;margin-bottom:15px}.choice label{margin-right:6px;font-weight:600}
+#profile{display:flex;gap:6px;align-items:end;border-bottom:1px solid #71857a;height:160px;margin:15px 0}
+.lap{flex:1;text-align:center;font-variant-numeric:tabular-nums;font-size:14px}.bar{color:white;display:flex;align-items:center;justify-content:center;background:#28594f;margin-top:3px;border-radius:4px 4px 0 0;font-weight:bold}
+.b{background:#a74f22}input{accent-color:#165d4c;max-width:100%}
+a{color:#145749}footer{font-size:15px;border-top:1px solid #71857a;padding:18px 0}
+@media(max-width:660px){body{padding:20px 16px}.metrics{flex-direction:column;align-items:stretch}.metric{display:flex;align-items:center;justify-content:space-between;gap:5px;padding:11px}.cap{letter-spacing:.04em;font-size:11px}output{font-size:25px;white-space:nowrap}.row{gap:6px}.key{font-size:13px;width:58px}.seg span{font-size:10px}.seg strong{font-size:17px}.lap{font-size:11px}#profile{gap:3px}.choice label{font-size:15px}.seg{padding:11px 0}}
+.seg{min-width:0}.seg i{font-style:normal}
+@media(max-width:440px){.seg i{display:none}}
+</style>
+<header><span>Rendering &nbsp; / &nbsp; Field notes</span><span>Synthetic example</span></header>
+<h1>When a faster drive looks slower</h1>
+<p>A renderer gets faster everywhere along a road. Its median GPU time still rises by four milliseconds. The reason is hidden in which frames get counted.</p>
+<section>
+<small>01 &nbsp; / &nbsp; Sampling</small>
+<h2>Give each stretch of road a vote</h2>
+<p>At 60 km/h the car spends 600 ms in each 10 m stretch. In the woods, faster drawing gives us more samples of the expensive scene. Switch views to see how those extra frames change the balance.</p>
+<div class="choice"><button id="frame" aria-pressed="true">Width by frames</button><button id="distance" aria-pressed="false">Width by distance</button></div>
+<figure>
+<div id="road"></div>
+<figcaption>Each strip shows GPU milliseconds above the number of drawn frames. Light green marks open road. Dark green marks woods.</figcaption>
+</figure>
+<div class="metrics">
+<div class="metric"><div class="cap">By frame · median</div><output class="neg" id="pooled"></output></div>
+<div class="metric"><div class="cap">By distance · mean of medians</div><output id="equal"></output></div>
+</div>
+<p id="why" aria-live="polite"></p>
+<p>Positive values mean time saved. The first measure describes a typical sampled frame. The second asks how the same places changed. Use separate frame pacing measurements to look for hitches.</p>
+</section>
+<section>
+<small>02 &nbsp; / &nbsp; Run order</small>
+<h2>Measure a change that never happened</h2>
+<p>Each lap starts with the same renderer. A and B are labels. A single jump in speed can make one label look faster. Move the jump or reverse the order to see the error change sign.</p>
+<div class="choice"><label for="order">Lap labels</label><select id="order"><option>ABBABAAB</option><option>BAABABBA</option><option>ABABABAB</option><option>AAAABBBB</option></select>
+<label for="jump">4 ms faster from lap</label><select id="jump"><option value="9">Never</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option selected>8</option></select></div>
+<div class="choice"><label><input type="checkbox" id="trend"> Add smooth drift</label><label><input type="checkbox" id="real"> Give B a real 1 ms saving</label></div>
+<figure><div id="profile"></div><figcaption>Lap GPU times in milliseconds, in order. Smooth drift adds a quadratic trend to all laps. The speed jump affects every lap from the selected one onward.</figcaption></figure>
+<div class="metrics" aria-live="polite"><div class="metric"><div class="cap">Known saving</div><output id="true"></output></div><div class="metric"><div class="cap">Measured A minus B</div><output id="est"></output></div><div class="metric"><div class="cap">Error</div><output id="err"></output></div></div>
+<p>ABBABAAB and its reverse give A and B equal average positions and equal average squared positions. That cancels additive linear and quadratic drift. A sudden jump can survive both orders if it occurs at different times.</p>
+</section>
+<footer>All numbers are invented. <a href="README.md">Calculation and checks</a> · <a href="distance.py">Python example</a> · <a href="LICENSE">MIT License</a><p>If this helped you catch a misleading result, <a href="https://www.patreon.com/c/PilferedParrot">support Pilfered Parrot on Patreon</a> to help fund our next experiment.</p></footer>
+<script>
+const el=id=>document.getElementById(id);
+const avg=a=>a.reduce((x,y)=>x+y,0)/a.length;
+const data=[[[10,50],[10,50],[22,25],[22,25],[22,25]],[[9,50],[9,50],[14,40],[14,40],[14,40]]];
+function show(id,n){
+  if(Math.abs(n)<.00001)n=0;
+  el(id).textContent=(n>0?'+':'')+n.toFixed(2)+' ms';
+  el(id).classList.toggle('neg',n<0 || (id==='err' && Math.abs(n)>.00001));
+}
+function road(byFrame){
+  el('frame').setAttribute('aria-pressed',String(byFrame));
+  el('distance').setAttribute('aria-pressed',String(!byFrame));
+  el('road').innerHTML=data.map((run,i)=>'<div class="row"><div class="key">'+(i?'Changed':'Original')+'</div><div class="track">'+run.map(([ms,n],j)=>'<div class="seg '+(j>1?'dark':'')+'" style="flex:'+ (byFrame?n:1)+'"><strong>'+ms+'</strong><span>'+n+'<i> frames</i></span></div>').join('')+'</div></div>').join('');
+  el('why').textContent=byFrame?'The woods supply 75 of 175 original frames and 120 of 220 changed frames. The middle frame shifts from open road to woods.':'Each section carries one fifth of the weight. Two sections save 1 ms and three save 8 ms, averaging 5.2 ms.';
+}
+function laps(){
+  const tags=Array.from(el('order').value),real=Number(el('real').checked);
+  const times=tags.map((tag,i)=>22+(el('trend').checked ? .12*i-.06*i*i : 0)-(i+1>=Number(el('jump').value)?4:0)-(tag==='B'?real:0));
+  const group=t=>avg(times.filter((v,i)=>tags[i]===t));
+  const est=group('A')-group('B');
+  el('profile').innerHTML=times.map((v,i)=>'<div class="lap">'+v.toFixed(2)+'<div class="bar '+tags[i].toLowerCase()+'" style="height:'+v*5+'px">'+tags[i]+'</div></div>').join('');
+  show('true',real);show('est',est);show('err',est-real);
+}
+const frames=data.map(r=>r.flatMap(([ms,n])=>Array(n).fill(ms)));
+const median=a=>(a[Math.floor((a.length-1)/2)]+a[Math.floor(a.length/2)])/2;
+show('pooled',median(frames[0])-median(frames[1]));
+show('equal',avg(data[0].map(([ms],i)=>ms-data[1][i][0])));
+el('frame').onclick=()=>road(true);el('distance').onclick=()=>road(false);
+for(const id of ['order','jump','trend','real'])el(id).onchange=laps;
+road(true);laps();
+</script>
+</html>

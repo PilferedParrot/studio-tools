@@ -1,0 +1,9 @@
+config_version=5
+[application]
+config/name="Canopy test"
+run/main_scene="res://wood.tscn"
+[autoload]
+StudioProbe="*res://studio_probe.gd"
+[display]
+window/size/viewport_width=320
+window/size/viewport_height=180
