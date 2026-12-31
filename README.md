@@ -1,6 +1,10 @@
 # Pilfered Parrot Studio Tools
 
-Two small experiments you can run on your own machine. Each comes with source, a working example and tests.
+Small experiments you can run on your own machine, with source and tests.
+
+## [Five blinking lights and a slower drive](five-lights/)
+
+We paused five CSS animations in a browser window and measured the difference in a game running on the same GPU. Explore the chart or replay the analysis of twelve laps with Python 3.10+.
 
 ## [Studio Godot Probe](studio-godot-probe/)
 
@@ -21,6 +25,6 @@ The example runs offline with synthetic data. The [calculations and tests](drive
 
 ## Downloads and support
 
-[Download either project](https://github.com/PilferedParrot/studio-tools/releases/latest) and unzip it to get started. Both are available under the [MIT License](LICENSE).
+[Download the Godot probe or the interactive drive example](https://github.com/PilferedParrot/studio-tools/releases/latest) and unzip it to get started. All three projects are available under the [MIT License](LICENSE).
 
 If these tools save you a few restarts or help you catch a misleading result, [support Pilfered Parrot on Patreon](https://www.patreon.com/c/PilferedParrot).
